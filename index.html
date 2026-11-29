@@ -80,9 +80,12 @@ textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;
 input[type=text]#lastNote,input[type=text]#en{margin-top:8px}
 .lure{min-height:72px}
 .lure .d{display:-webkit-box;line-clamp:2;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.warn{background:#d9372b;color:#fff;padding:10px 12px;font-size:13px;line-height:1.5}
+.warn.soft{background:var(--hot);color:#1b1b1b}
 </style>
 </head>
 <body>
+<div id="warn"></div>
 <main id="app"></main>
 <nav>
   <button data-t="rec">記録</button>
@@ -96,7 +99,33 @@ input[type=text]#lastNote,input[type=text]#en{margin-top:8px}
 const KEY = 'area-trout-log-v1';
 let S = {lures:[], sessions:[], catches:[], activeSession:null};
 try { const j = localStorage.getItem(KEY); if (j) S = Object.assign(S, JSON.parse(j)); } catch(e){}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('保存に失敗しました。容量不足の可能性があります。'); } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ STORAGE_OK = false; showWarn(); toast('保存に失敗しました。この画面では記録が残りません。'); } };
+
+// ===== 保存環境のチェック =====
+// localStorage が使えない画面（シークレットモード、アプリ内表示など）では記録が残らないので警告する
+let STORAGE_OK = true;
+try { const t = KEY + '-test'; localStorage.setItem(t, '1'); if (localStorage.getItem(t) !== '1') throw 0; localStorage.removeItem(t); } catch(e){ STORAGE_OK = false; }
+// ブラウザに「このサイトのデータを自動削除しないで」と要求する（null=確認中, true=固定済み, false=未固定）
+let PERSISTED = null;
+const BK_KEY = KEY + '-lastbackup';
+const lastBackup = () => { try { return localStorage.getItem(BK_KEY) || ''; } catch(e){ return ''; } };
+const markBackup = () => { try { localStorage.setItem(BK_KEY, new Date().toISOString()); } catch(e){} showWarn(); };
+function showWarn(){
+  const w = document.getElementById('warn'); if (!w) return;
+  if (!STORAGE_OK){
+    w.className = 'warn';
+    w.textContent = '⚠ この画面では記録を保存できません。閉じると消えます。シークレットモードやアプリ内の画面ではなく、SafariまたはChromeの通常画面（ホーム画面のアイコン）で開いてください。';
+    return;
+  }
+  const lb = lastBackup();
+  const days = lb ? (Date.now() - new Date(lb).getTime()) / 864e5 : Infinity;
+  if (S.catches.length && days > 14){
+    w.className = 'warn soft';
+    w.textContent = lb ? `前回のバックアップから${Math.floor(days)}日たっています。「データ」タブから保存してください。` : 'まだバックアップがありません。「データ」タブから保存してください。';
+    return;
+  }
+  w.className = ''; w.textContent = '';
+}
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random());
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2 = (n) => String(n).padStart(2,'0');
@@ -212,6 +241,7 @@ function renderRec(){
   document.getElementById('end').onclick = async () => {
     if (!await askConfirm('釣行を終了しますか？（終了時刻が記録されます）', '終了する')) return;
     sess.end = isoLocal(new Date()); S.activeSession = null; save(); render();
+    if (await askConfirm('お疲れさまでした。今回の記録を含めてバックアップを保存しますか？（スマホ内のファイルに保存されます）', '保存する')) backupNow();
   };
 }
 
@@ -446,6 +476,18 @@ async function dl(name, text, type){
   } catch(e){ if (e && e.code === 'declined') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text],{type})); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+// バックアップ保存（データタブと釣行終了時で共通）
+async function backupNow(){
+  await dl('trout-backup-'+isoLocal(new Date()).slice(0,10)+'.json', JSON.stringify(S), 'application/json');
+  markBackup();
+}
+function storageStatusHTML(){
+  if (!STORAGE_OK) return '<p class="meta" style="color:#d9372b">⚠ この画面では保存できません。通常のブラウザ画面で開き直してください。</p>';
+  const lb = lastBackup();
+  const lbText = lb ? isoLocal(new Date(lb)).replace('T',' ') : 'まだありません';
+  const ps = PERSISTED === true ? '自動削除されない設定になっています' : PERSISTED === false ? '自動削除の対象になる可能性があります（ホーム画面に追加して開くと改善します）' : '確認中';
+  return `<p class="meta">保存の状態：${ps}<br>前回のバックアップ：${esc(lbText)}</p>`;
+}
 async function restoreFrom(text){
   try {
     const d = JSON.parse(text);
@@ -458,7 +500,8 @@ async function restoreFrom(text){
 function renderData(){
   $app.innerHTML = `
     <div class="card"><h2>バックアップ</h2>
-      <p class="meta">記録はこの端末のブラウザ内にのみ保存されています。ブラウザのデータを消すと失われるため、定期的に保存してください。</p>
+      <p class="meta">記録はこの端末のブラウザ内にのみ保存されています。開く方法（ブラウザの種類・ホーム画面のアイコン・URL）が変わると別の保存場所になり、記録が見えなくなります。いつも同じ方法で開き、定期的に保存してください。</p>
+      ${storageStatusHTML()}
       <p><button class="btn" id="j" style="width:100%">バックアップを保存（JSON）</button></p>
       <p><button class="btn sub" id="cp" style="width:100%">バックアップをコピー（保存できない場合）</button></p>
       <p><button class="btn sub" id="c" style="width:100%">CSVで書き出し（Excel用）</button></p>
@@ -468,9 +511,9 @@ function renderData(){
       <label for="pt">コピーしたバックアップを貼り付け</label>
       <textarea id="pt" rows="3" placeholder="ここに貼り付け"></textarea>
       <p><button class="btn sub" id="pi" style="width:100%">貼り付けた内容から復元</button></p></div>`;
-  document.getElementById('j').onclick = () => dl('trout-backup-'+isoLocal(new Date()).slice(0,10)+'.json', JSON.stringify(S), 'application/json');
+  document.getElementById('j').onclick = () => backupNow();
   document.getElementById('cp').onclick = async () => {
-    try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('コピーしました。メモ等に貼り付けて保管してください'); }
+    try { await navigator.clipboard.writeText(JSON.stringify(S)); markBackup(); toast('コピーしました。メモ等に貼り付けて保管してください'); }
     catch(e){ const t = document.getElementById('pt'); t.value = JSON.stringify(S); t.select(); toast('下の欄に表示しました。全選択してコピーしてください'); }
   };
   document.getElementById('c').onclick = () => {
@@ -493,6 +536,16 @@ function render(){
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { tab = b.dataset.t; window.scrollTo(0,0); render(); });
 syncCatalog();
 render();
+showWarn();
+// ブラウザに保存データの固定を要求（結果はデータタブに表示）
+(async () => {
+  try {
+    if (navigator.storage && navigator.storage.persist){
+      PERSISTED = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+    }
+  } catch(e){}
+  if (tab === 'data') render();
+})();
 </script>
 </body>
 </html>
