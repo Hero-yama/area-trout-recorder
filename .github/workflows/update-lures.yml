@@ -1,0 +1,62 @@
+name: ルアーリスト自動反映
+
+# ルアーリスト.txt を保存（コミット）すると、lures-data.js を作り直して保存する
+on:
+  push:
+    paths:
+      - 'ルアーリスト.txt'
+      - 'リスト更新.ps1'
+      - '.github/workflows/update-lures.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # lures-data.js の保存に必要
+  pages: write      # 公開ページの再公開依頼に必要
+
+# 同じブランチの処理は順番に実行する
+concurrency:
+  group: update-lures-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: windows-latest   # PCと同じ Windows PowerShell で生成する
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: lures-data.js を生成
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File "./リスト更新.ps1"
+
+      - name: 生成結果を確認（0件なら中止）
+        shell: pwsh
+        run: |
+          $text = Get-Content -Raw -Encoding utf8 ./lures-data.js
+          $json = [regex]::Match($text, 'window\.LURE_CATALOG = (.*);').Groups[1].Value
+          $cats = if ($json) { $json | ConvertFrom-Json }
+          $n = @($cats.groups.models.colors | Where-Object { $null -ne $_ }).Count
+          Write-Host "ルアー件数: $n"
+          if ($n -eq 0) { throw 'ルアーが0件です。ルアーリスト.txt の書式を確認してください' }
+
+      - name: 変更があれば保存
+        shell: pwsh
+        run: |
+          git diff --quiet -- lures-data.js
+          if ($LASTEXITCODE -eq 0) { Write-Host '変更なし'; exit 0 }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add lures-data.js
+          git commit -m 'lures-data.js を自動更新'
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git pull --rebase
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git push
+
+      - name: 公開ページの再公開を依頼
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$env:GITHUB_REPOSITORY/pages/builds"
