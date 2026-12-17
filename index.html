@@ -497,6 +497,56 @@ async function restoreFrom(text){
     syncCatalog(); save(); toast('復元しました'); render();
   } catch(err){ toast('読み込みに失敗しました：' + err.message); }
 }
+// 以前の表記 → 現在のルアーリストの表記（取り込み時に同じルアーとしてまとめる）
+const OLD_KEYS = {
+  'ロデオクラフト|NOA|1.8|メタリックグリーン / 裏青': 'ロデオクラフト|NOA|1.8|メタリックグリーン / 裏：青',
+  'ニュードロワー|バンナ|1.7|蛍光ピンク<ヘッド>・オリーブ / 裏：メタリックオリーブ': 'ニュードロワー|バンナ|1.7|蛍光ピンクヘッド・オリーブ / 裏：メタリックオリーブ',
+  'ニュードロワー|バンナ|1.7|オリーブ・ピンク<ヘッド＆テール> / 裏：ダークブラウン': 'ニュードロワー|バンナ|1.7|オリーブ・ピンクヘッド＆テール / 裏：ダークブラウン',
+  'ツーシーム (ノマディックコード)|jag|1.6|蛍光グリーン・イエロー / 裏黒': 'ツーシーム(ノマディックコード)|jag|1.6|蛍光グリーン・イエロー / 裏：黒',
+  'ロデオクラフト|NOA|1.5|オレ金・ピンクラメ / 裏金': 'ロデオクラフト|NOA|1.5|オレ金・ピンクラメ / 裏：金',
+  'ニュードロワー|バンナ|1.4|チャートイエロー<蛍光系> / 裏：オリーブ': 'ニュードロワー|バンナ|1.4|チャートイエロー蛍光系 / 裏：オリーブ',
+  'ニュードロワー|バンナ|1.4|ダークグリーン・ピンク<テール> / 裏：カフェオレブラウン': 'ニュードロワー|バンナ|1.4|ダークグリーン・ピンクテール / 裏：カフェオレブラウン',
+  'ディープパラドックス|グラビティ|1.35|手のひら返し（グリーン系）': 'ディープパラドックス|グラビティ|1.35|手のひら返し / グリーン系',
+  'ディープパラドックス|グラビティ|1.35|2018松本カラー（白・金）': 'ディープパラドックス|グラビティ|1.35|2018松本カラー / 白・金',
+  'ディープパラドックス|グラビティ|1.35|ブルーシャーク（シルバー・ブルー）': 'ディープパラドックス|グラビティ|1.35|ブルーシャーク/シルバー・ブルー',
+  'ディープパラドックス|グラビティ|1.35|キラービー（黄色・黒）': 'ディープパラドックス|グラビティ|1.35|キラービー / 黄・黒',
+  'ロデオクラフト|ジキル|1.1|ダークブラウンラメ単色 / 焼栗': 'ロデオクラフト|ジキル|1.1|焼栗 / ダークブラウンラメ単色',
+  'ロデオクラフト|モカ DR SS||黒まんじゅう': 'ロデオクラフト|モカ DR-SS||黒まんじゅう',
+  'ムカイ|ザンム 35 MR ギョセツ||キャロットオレンジ': 'ムカイ|ザンム 35MR ギョセツ||キャロットオレンジ',
+  'ディスプラウト|グリム 51 F.M.J||オリーブ・カーキ系 / 直流': 'ディスプラウト|グリム 51F.M.J||オリーブ・カーキ系 / 直流',
+  'ダイワ|プレッソ ダブルクラッチ 45 F1||トッピングフードRG': 'ダイワ|プレッソ ダブルクラッチ 45F1||トッピングフードRG',
+  'ヴァルケイン|シャインライド||カフェココア / 黒飛ばし・1091系カラー': 'ヴァルケイン|シャインライド||カフェココア / 黒飛ばし・1091系',
+  'ティモン|ペピーノDR SS||ラムレーズン': 'ティモン|ペピーノ DR-SS||ラムレーズン'
+};
+// 別の場所の記録を、今の記録に追加する（今の記録は消さない。同じIDの釣行・釣果は二重に入れない）
+function mergeData(d){
+  const map = {};
+  d.lures.forEach(l => {
+    const k0 = l.key || lureKey(l.brand||'', l.name, l.weight||'', l.color||'');
+    const k = OLD_KEYS[k0] || k0;
+    let t = findLureByKey(k);
+    if (!t){ t = {...l, key: k0}; if (lureById(t.id)) t.id = uid(); S.lures.push(t); }
+    map[l.id] = t.id;
+  });
+  const sIds = new Set(S.sessions.map(x => x.id)), cIds = new Set(S.catches.map(x => x.id));
+  const ns = d.sessions.filter(x => !sIds.has(x.id)), nc = d.catches.filter(x => !cIds.has(x.id));
+  S.sessions.push(...ns);
+  S.catches.push(...nc.map(c => ({...c, lureId: map[c.lureId] || c.lureId})));
+  if (!S.activeSession && ns.some(x => x.id === d.activeSession)) S.activeSession = d.activeSession;
+}
+async function mergeFrom(text){
+  try {
+    const d = JSON.parse(text);
+    if (!Array.isArray(d.lures) || !Array.isArray(d.sessions) || !Array.isArray(d.catches)) throw new Error('形式が違います');
+    const ns = d.sessions.filter(x => !S.sessions.some(y => y.id === x.id)).length;
+    const nc = d.catches.filter(x => !S.catches.some(y => y.id === x.id)).length;
+    if (!ns && !nc) return toast('新しく追加する記録はありませんでした');
+    if (!await askConfirm(`釣行${ns}回・釣果${nc}件を、今の記録に追加します。今の記録は消えません。よろしいですか？`, '追加する')) return;
+    const before = JSON.stringify(S);
+    mergeData(d); syncCatalog(); save(); showWarn(); render();
+    toast(`釣行${ns}回・釣果${nc}件を追加しました`, () => { S = JSON.parse(before); save(); showWarn(); render(); });
+  } catch(err){ toast('読み込みに失敗しました：' + esc(err.message)); }
+}
 function renderData(){
   $app.innerHTML = `
     <div class="card"><h2>バックアップ</h2>
@@ -506,7 +556,13 @@ function renderData(){
       <p><button class="btn sub" id="cp" style="width:100%">バックアップをコピー（保存できない場合）</button></p>
       <p><button class="btn sub" id="c" style="width:100%">CSVで書き出し（Excel用）</button></p>
       <p class="meta">現在：ルアー${S.lures.length}種 / 釣行${S.sessions.length}回 / 記録${S.catches.length}件</p></div>
-    <div class="card"><h2>復元</h2>
+    <div class="card"><h2>別の場所の記録を追加</h2>
+      <p class="meta">エリトラ記録など、別の場所で保存・コピーしたバックアップを追加します。今の記録は消えません。</p>
+      <p><button class="btn" id="mi" style="width:100%">ファイルから追加</button><input type="file" id="mf" accept=".json,application/json" class="hidden"></p>
+      <label for="mt">コピーしたバックアップを貼り付け</label>
+      <textarea id="mt" rows="3" placeholder="ここに貼り付け"></textarea>
+      <p><button class="btn" id="mp" style="width:100%">貼り付けた内容を追加</button></p></div>
+    <div class="card"><h2>復元（今の記録を置き換え）</h2>
       <p><button class="btn sub" id="i" style="width:100%">ファイルから復元</button><input type="file" id="f" accept=".json,application/json" class="hidden"></p>
       <label for="pt">コピーしたバックアップを貼り付け</label>
       <textarea id="pt" rows="3" placeholder="ここに貼り付け"></textarea>
@@ -523,6 +579,9 @@ function renderData(){
       return [c.time.replace('T',' '), s.place, l.acat, l.brand, l.name, l.type, l.weight, l.color, c.size ? c.size+'cm以上' : '', c.note].map(q).join(','); });
     dl('trout-catches.csv', '﻿'+['日時,釣り場,カテゴリ,ブランド,ルアー,タイプ,重さg,カラー,サイズ,備考', ...rows].join('\r\n'), 'text/csv');
   };
+  document.getElementById('mi').onclick = () => document.getElementById('mf').click();
+  document.getElementById('mf').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) mergeFrom(await f.text()); };
+  document.getElementById('mp').onclick = () => { const v = document.getElementById('mt').value.trim(); if (v) mergeFrom(v); else toast('貼り付ける内容がありません'); };
   document.getElementById('i').onclick = () => document.getElementById('f').click();
   document.getElementById('f').onchange = async (e) => { const f = e.target.files[0]; if (f) restoreFrom(await f.text()); };
   document.getElementById('pi').onclick = () => { const v = document.getElementById('pt').value.trim(); if (v) restoreFrom(v); else toast('貼り付ける内容がありません'); };
