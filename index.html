@@ -7,7 +7,7 @@
 <title>エリトラ記録</title>
 <style>
 /* 配色：青系の単色アクセント＋橙（強調）。レイアウト：スマホ片手操作を想定した1カラム、下部タブ */
-:root{--bg:#f3f6f8;--card:#fff;--text:#1b2733;--sub:#667785;--main:#1769aa;--main-t:#fff;--line:#dbe3e9;--warn:#b3402f;--bar:#4a97d4;--hot:#e08a1e}
+:root{--bg:#f3f6f8;--card:#fff;--text:#1b2733;--sub:#526270;--main:#1769aa;--main-t:#fff;--line:#dbe3e9;--warn:#b3402f;--bar:#4a97d4;--hot:#e08a1e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161b;--card:#192229;--text:#e5edf2;--sub:#8ea0ad;--main:#4aa0e0;--main-t:#04121d;--line:#2a3640;--warn:#e0725f;--bar:#4aa0e0;--hot:#f0a94a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#10161b;--card:#192229;--text:#e5edf2;--sub:#8ea0ad;--main:#4aa0e0;--main-t:#04121d;--line:#2a3640;--warn:#e0725f;--bar:#4aa0e0;--hot:#f0a94a;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -17,7 +17,8 @@ button,input,select{font:inherit;color:inherit}
 .btn{background:var(--main);color:var(--main-t);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
 .btn.sub{background:transparent;color:var(--main);border:1px solid var(--main)}
 .btn.del{background:transparent;color:var(--warn);border:1px solid var(--warn)}
-.btn.sm{padding:4px 10px;font-size:13px}
+.btn.sm{padding:4px 12px;min-height:40px;font-size:13px;flex:none}
+#end{flex:none;white-space:nowrap}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 nav button{flex:1;padding:16px 0;background:none;border:0;border-top:3px solid transparent;color:var(--sub);font-size:14px;cursor:pointer}
 nav button.on{color:var(--main);font-weight:bold;border-top-color:var(--main)}
@@ -29,9 +30,11 @@ h2{font-size:16px;margin:0 0 8px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .lure{position:relative;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 12px 10px;min-height:92px;cursor:pointer;user-select:none;touch-action:manipulation}
 .lure:active{transform:scale(.97);border-color:var(--main)}
-.lure .n{font-weight:bold;font-size:16px;word-break:break-all}
+.lure .h{display:flex;align-items:flex-start;gap:6px}
+.lure .n{flex:1;min-width:0;font-weight:bold;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
 .lure .d{color:var(--sub);font-size:12px}
-.lure .c{position:absolute;right:10px;top:8px;font-size:26px;font-weight:bold;color:var(--main)}
+.lure .c{flex:none;min-width:28px;padding:0 7px;border-radius:14px;background:var(--main);color:var(--main-t);font-size:17px;line-height:28px;font-weight:bold;text-align:center;font-variant-numeric:tabular-nums}
+.lure.hit{border-color:var(--main)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #0004;vertical-align:-1px;margin-right:4px}
 .row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}
@@ -39,21 +42,29 @@ h2{font-size:16px;margin:0 0 8px}
 input[type=text],input[type=number],input[type=datetime-local],input[type=time],select{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 label{display:block;font-size:13px;color:var(--sub);margin:10px 0 3px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}
-.bar .l{width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar .t{flex:1;background:var(--line);border-radius:6px;height:18px;overflow:hidden}
-.bar .t i{display:block;height:100%;background:var(--bar);border-radius:6px}
-.bar .v{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.bar{margin:10px 0;font-size:14px}
+.bar .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:3px}
+.bar .l{flex:1;min-width:0;line-height:1.4;overflow-wrap:anywhere}
+.bar .t{background:var(--line);border-radius:5px;height:10px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--bar);border-radius:5px}
+.bar .v{flex:none;font-weight:bold;font-variant-numeric:tabular-nums}
+.bar .v .meta{font-weight:normal}
+details.more summary{padding:10px 0;color:var(--main);font-size:14px;cursor:pointer}
 .hours{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:6px}
-.hours div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--sub)}
+.hours div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--sub)}
 .hours i{display:block;width:100%;background:var(--bar);border-radius:3px 3px 0 0;min-height:0}
 .hours i.top{background:var(--hot)}
-.toast{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;border-radius:24px;padding:10px 16px;z-index:30;display:flex;gap:12px;align-items:center;box-shadow:0 4px 12px #0006;max-width:92vw}
-.toast button{background:none;border:0;color:#7fc4ff;font-weight:bold;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;border-radius:24px;padding:10px 16px;z-index:30;display:flex;gap:12px;align-items:center;box-shadow:0 4px 12px #0006;width:max-content;max-width:92vw}
+.toast.rec{display:block;width:calc(100% - 24px);max-width:480px;border-radius:16px;padding:10px 12px}
+.toast .tr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.toast .sz{display:flex;gap:8px;margin-top:6px}
+.toast .sz button{flex:1;min-height:44px;border:1px solid #777;border-radius:12px;color:#fff;font-weight:normal}
+.toast .sz button.on{background:#7fc4ff;border-color:#7fc4ff;color:#04121d;font-weight:bold}
+.toast button{background:none;border:0;color:#7fc4ff;font-weight:bold;cursor:pointer;min-height:40px;white-space:nowrap}
 .empty{text-align:center;color:var(--sub);padding:28px 0}
 .hidden{display:none}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.seg button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;font-size:13px;cursor:pointer}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 16px;min-height:40px;font-size:14px;cursor:pointer}
 .seg button.on{background:var(--main);color:var(--main-t);border-color:var(--main)}
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto}
 .sheet .in{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -134,6 +145,12 @@ const hm = (iso) => iso.slice(11,16);
 const ymd = (iso) => iso.slice(0,10);
 const lureById = (id) => S.lures.find(l => l.id === id);
 const lureLabel = (l) => l ? `${l.brand?l.brand+' / ':''}${l.name}${l.weight?` ${l.weight}g`:''}${l.color?` (${l.color})`:''}` : '(削除済みルアー)';
+// カラー名を「表」と「裏」に分ける（例：パールゴールド / 裏：金）
+const splitColor = (c) => { const m = /^(.*?)\s*\/\s*(裏.*)$/.exec(c||''); return m ? [m[1], m[2]] : [c||'', '']; };
+// 一覧用の2行表示：1行目＝モデル名と重さ、2行目＝カラー
+const lureTwo = (l) => l ? `${swatch(l)}<b>${esc(l.name)}${l.weight?' '+esc(l.weight)+'g':''}</b>${l.color?`<div class="meta">${esc(l.color)}</div>`:''}` : '(削除済みルアー)';
+// 集計用の短い名前（ブランド名は省く）
+const lureShort = (l) => l ? `${l.name}${l.weight?' '+l.weight+'g':''}${l.color?`（${l.color}）`:''}` : '(削除済みルアー)';
 const swatch = (l) => l && l.swatch ? `<span class="sw" style="background:${esc(l.swatch)}"></span>` : '';
 
 let tab = 'rec';
@@ -152,7 +169,25 @@ function toast(msg, undoFn){
   toastTimer = setTimeout(() => t.remove(), 4000);
 }
 
+// 釣果を記録した直後に、その場でサイズを付けられるトースト
+function recToast(rec){
+  toast('');
+  clearTimeout(toastTimer);
+  const t = document.querySelector('.toast'); t.classList.add('rec');
+  const hide = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 8000); };
+  t.innerHTML = `<div class="tr"><span><b>+1</b> ${esc(lureShort(lureById(rec.lureId)))}</span><button data-undo>取り消し</button></div>
+    <div class="sz">${SIZES.map(z => `<button data-tz="${z}">${z}cm以上</button>`).join('')}</div>`;
+  t.querySelector('[data-undo]').onclick = () => { S.catches = S.catches.filter(c => c.id !== rec.id); save(); t.remove(); render(); };
+  t.querySelectorAll('[data-tz]').forEach(b => b.onclick = () => {
+    rec.size = rec.size === +b.dataset.tz ? null : +b.dataset.tz; save(); render(); hide();
+    t.querySelectorAll('[data-tz]').forEach(x => x.classList.toggle('on', rec.size === +x.dataset.tz));
+  });
+  hide();
+}
+
 // ===== 記録タブ =====
+let recAll = false;           // 「今回の記録」を全件表示するか
+const REC_LIMIT = 5;
 let recCat = null;            // 選択中のカテゴリ
 const SIZES = [40, 50, 60];   // サイズ区分（cm以上）
 const lureAcat = (l) => (l && l.acat) || 'その他';
@@ -161,10 +196,12 @@ const sizeChips = (cur, attr) => SIZES.map(s => `<button type="button" class="ch
 
 // ルアーボタン。full=true はモデル名を表示、false はカラー名のみ表示（見出しの下に並べる用）
 function lureBtn(l, counts, full){
-  const n = full ? `${l.name}${l.weight?' '+l.weight+'g':''}` : (l.color || '(カラー未設定)');
-  const d = full ? [l.brand, l.color].filter(Boolean).join(' / ') : '';
-  return `<button class="lure" data-id="${l.id}"><span class="c">${counts[l.id]||''}</span>
-    <div class="n">${swatch(l)}${esc(n)}</div>${d ? `<div class="d">${esc(d)}</div>` : ''}</button>`;
+  const [front, back] = splitColor(l.color);
+  const n = full ? `${l.name}${l.weight?' '+l.weight+'g':''}` : (front || '(カラー未設定)');
+  const d = full ? [l.brand, l.color].filter(Boolean).join(' / ') : back;
+  const c = counts[l.id];
+  return `<button class="lure ${c?'hit':''}" data-id="${l.id}"><div class="h"><div class="n">${swatch(l)}${esc(n)}</div>${c ? `<span class="c">${c}</span>` : ''}</div>
+    ${d ? `<div class="d">${esc(d)}</div>` : ''}</button>`;
 }
 function panelHTML(counts){
   if (!recCat) return '<div class="meta" style="margin:10px 0">カテゴリをタップすると、そのルアーの一覧が表示されます。</div>';
@@ -190,17 +227,20 @@ function panelHTML(counts){
 function renderRec(){
   const sess = S.sessions.find(s => s.id === S.activeSession);
   if (!sess){
-    const places = [...new Set(S.sessions.map(s => s.place).filter(Boolean))];
+    // 新しい順。前回の釣り場を最初から入れておく
+    const places = [...new Set([...S.sessions].sort((a,b) => b.start.localeCompare(a.start)).map(s => s.place).filter(Boolean))];
     $app.innerHTML = `
       <div class="card"><h2>釣行を開始</h2>
-        <label>釣り場</label><input type="text" id="place" list="places" placeholder="例：○○フィッシングエリア">
+        <label>釣り場</label><input type="text" id="place" list="places" placeholder="例：○○フィッシングエリア" value="${esc(places[0]||'')}">
+        ${places.length > 1 ? `<div class="chips">${places.slice(0,4).map(p=>`<button type="button" class="chip" data-pl="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : ''}
         <datalist id="places">${places.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
         <p><button class="btn" id="start" style="width:100%;padding:14px">開始する</button></p>
         <p class="meta">開始時刻が記録され、あとで「1時間あたり何匹」を集計できます。</p>
       </div>`;
+    document.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { document.getElementById('place').value = b.dataset.pl; });
     document.getElementById('start').onclick = () => {
       const s = {id: uid(), place: document.getElementById('place').value.trim(), start: isoLocal(new Date()), end: null};
-      S.sessions.push(s); S.activeSession = s.id; save(); render();
+      S.sessions.push(s); S.activeSession = s.id; recAll = false; save(); render();
     };
     return;
   }
@@ -210,22 +250,22 @@ function renderRec(){
   const last = mine[0];
   $app.innerHTML = `
     <div class="card top">
-      <div><div class="meta">${esc(sess.place||'釣り場未入力')} ・ ${sess.start.replace('T',' ')} 開始</div>
+      <div><div class="meta">${esc(sess.place||'釣り場未入力')}<br>${+sess.start.slice(5,7)}/${+sess.start.slice(8,10)} ${hm(sess.start)} 開始</div>
         <div><span class="big">${mine.length}</span> 匹</div></div>
       <button class="btn sub" id="end">釣行を終了</button>
     </div>
     <div class="cats">${ACATS.map(a => `<button class="catb ${recCat===a?'on':''}" data-cat="${esc(a)}">${esc(a)}${catCnt[a] ? `<span>${catCnt[a]}</span>` : ''}</button>`).join('')}</div>
     ${panelHTML(counts)}
     <div class="card" style="margin-top:14px"><div class="meta">直前の釣果（サイズ・備考を追加できます）</div>
-      ${last ? `<div style="margin:4px 0"><b>${hm(last.time)}</b> ${esc(lureLabel(lureById(last.lureId)))}</div>
+      ${last ? `<div style="margin:4px 0"><b>${hm(last.time)}</b> ${esc(lureShort(lureById(last.lureId)))}</div>
         <div class="chips">${sizeChips(last.size, 'data-sz')}</div>
         <input type="text" id="lastNote" placeholder="備考（例：ネットイン、ヒット位置、放流直後）" value="${esc(last.note)}">`
         : '<div class="meta" style="margin-top:4px">ルアーをタップして記録すると、ここに表示されます。</div>'}
     </div>
     <div class="card"><h2>今回の記録</h2>
-      ${mine.length ? mine.map(c => `<div class="row"><b>${hm(c.time)}</b><div class="g">${swatch(lureById(c.lureId))}${esc(lureLabel(lureById(c.lureId)))}
+      ${mine.length ? (recAll ? mine : mine.slice(0, REC_LIMIT)).map(c => `<div class="row"><b>${hm(c.time)}</b><div class="g">${lureTwo(lureById(c.lureId))}
         ${c.size ? `<span class="badge">${c.size}cm以上</span>` : ''}${c.note ? `<div class="meta">${esc(c.note)}</div>` : ''}</div>
-        <button class="btn sub sm" data-edit="${c.id}">編集</button></div>`).join('')
+        <button class="btn sub sm" data-edit="${c.id}">編集</button></div>`).join('') + (mine.length > REC_LIMIT ? `<button class="btn sub" id="recAll" style="width:100%;margin-top:10px">${recAll ? '最新だけ表示' : `すべて表示（${mine.length}件）`}</button>` : '')
         : '<div class="meta">まだ記録がありません。</div>'}
     </div>`;
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { recCat = recCat === b.dataset.cat ? null : b.dataset.cat; renderRec(); });
@@ -233,12 +273,13 @@ function renderRec(){
     const rec = {id: uid(), sessionId: sess.id, lureId: b.dataset.id, time: isoLocal(new Date()), size: null, note: ''};
     S.catches.push(rec); save(); if (navigator.vibrate) navigator.vibrate(30);
     render();
-    toast(`${esc(lureLabel(lureById(rec.lureId)))} +1`, () => { S.catches = S.catches.filter(c => c.id !== rec.id); save(); render(); });
+    recToast(rec);
   });
   document.querySelectorAll('[data-sz]').forEach(b => b.onclick = () => {
     last.size = last.size === +b.dataset.sz ? null : +b.dataset.sz; save(); renderRec();
   });
   document.getElementById('lastNote')?.addEventListener('input', (e) => { last.note = e.target.value; save(); });
+  document.getElementById('recAll')?.addEventListener('click', () => { recAll = !recAll; renderRec(); });
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEdit(b.dataset.edit));
   document.getElementById('end').onclick = async () => {
     if (!await askConfirm('釣行を終了しますか？（終了時刻が記録されます）', '終了する')) return;
@@ -250,6 +291,7 @@ function renderRec(){
 // 釣果の編集（時刻・サイズ・備考・削除）
 function openEdit(id, onClose){
   const c = S.catches.find(x => x.id === id); if (!c) return;
+  document.querySelector('.toast')?.remove();
   document.getElementById('sheet')?.remove();
   const sh = document.createElement('div'); sh.id = 'sheet'; sh.className = 'sheet';
   sh.innerHTML = `<div class="in"><div class="hd top"><b>釣果の編集</b><button class="btn" id="eclose">閉じる</button></div>
@@ -283,7 +325,7 @@ function openSession(id){
     <div class="meta">${hm(s.start)}〜${s.end ? hm(s.end) : '(未終了)'} ・ ${list.length}匹</div>
     <label for="sp">釣り場</label><input type="text" id="sp" value="${esc(s.place)}">
     <h2 style="margin-top:16px">記録</h2>
-    ${list.length ? list.map(c => `<div class="row"><b>${hm(c.time)}</b><div class="g">${swatch(lureById(c.lureId))}${esc(lureLabel(lureById(c.lureId)))}
+    ${list.length ? list.map(c => `<div class="row"><b>${hm(c.time)}</b><div class="g">${lureTwo(lureById(c.lureId))}
       ${c.size ? `<span class="badge">${c.size}cm以上</span>` : ''}${c.note ? `<div class="meta">${esc(c.note)}</div>` : ''}</div>
       <button class="btn sub sm" data-e="${c.id}">編集</button></div>`).join('') : '<div class="meta">記録はありません。</div>'}
     <p style="margin-top:20px"><button class="btn del" id="sdel">この釣行を丸ごと削除</button></p></div>`;
@@ -309,11 +351,15 @@ function inRange(c){
   if (range === '30d'){ const lim = new Date(now.getTime()-30*864e5); return c.time >= isoLocal(lim); }
   return c.sessionId === range; // 個別の釣行
 }
-function bars(rows, unit='匹'){
+function bars(rows, unit='匹', all=false){
   if (!rows.length) return '<div class="meta">データなし</div>';
   const max = Math.max(...rows.map(r => r.v));
   const tot = rows.reduce((a,r)=>a+r.v,0);
-  return rows.map(r => `<div class="bar"><div class="l" title="${esc(r.l)}">${r.sw||''}${esc(r.l)}</div><div class="t"><i style="width:${max?r.v/max*100:0}%"></i></div><div class="v">${r.v}${unit} <span class="meta">${Math.round(r.v/tot*100)}%</span></div></div>`).join('');
+  const one = (r) => `<div class="bar"><div class="h"><span class="l">${r.sw||''}${esc(r.l)}</span><span class="v">${r.v}${unit} <span class="meta">${Math.round(r.v/tot*100)}%</span></span></div><div class="t"><i style="width:${max?r.v/max*100:0}%"></i></div></div>`;
+  // 多いときは上位だけ出し、残りは折りたたむ
+  const N = 10;
+  if (all || rows.length <= N + 2) return rows.map(one).join('');
+  return rows.slice(0, N).map(one).join('') + `<details class="more"><summary>残り${rows.length - N}件を表示</summary>${rows.slice(N).map(one).join('')}</details>`;
 }
 function group(list, keyFn, labelFn){
   const m = new Map();
@@ -328,18 +374,18 @@ function renderStats(){
   $app.innerHTML = `
     <div class="seg">${opts.map(([k,l]) => `<button data-r="${k}" class="${range===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="card"><label style="margin-top:0">釣行を指定</label>
-      <select id="rs"><option value="">（選択）</option>${[...S.sessions].sort((a,b)=>b.start.localeCompare(a.start)).map(s => `<option value="${s.id}" ${range===s.id?'selected':''}>${ymd(s.start)} ${esc(s.place||'釣り場未入力')}</option>`).join('')}</select></div>
+      <select id="rs"><option value="">指定しない（全期間）</option>${[...S.sessions].sort((a,b)=>b.start.localeCompare(a.start)).map(s => `<option value="${s.id}" ${range===s.id?'selected':''}>${ymd(s.start)} ${esc(s.place||'釣り場未入力')}</option>`).join('')}</select></div>
     ${list.length ? '' : '<div class="card empty">この期間の記録がありません。</div>'}
     <div class="card"><div class="two"><div><div class="meta">合計</div><span class="big">${list.length}</span> 匹</div>
       <div><div class="meta">釣行数</div><span class="big">${sessions.length}</span> 回</div></div>
       <p class="meta" style="margin:8px 0 0">平均 ${sessions.length ? (list.length/sessions.length).toFixed(1) : '-'} 匹／釣行</p></div>
-    <div class="card"><h2>ルアー別ランキング</h2>${bars(group(list, c=>c.lureId, k=>lureLabel(lureById(k))).map(r=>({...r, sw: swatch(lureById(r.k))})))}</div>
+    <div class="card"><h2>ルアー別ランキング</h2>${bars(group(list, c=>c.lureId, k=>lureShort(lureById(k))).map(r=>({...r, sw: swatch(lureById(r.k))})))}</div>
     <div class="card"><h2>モデル別（カラー合算）</h2>${bars(group(list, c=>{ const l = lureById(c.lureId)||{}; return [l.brand,l.name,l.weight].join('|'); },
       k=>{ const [b,n,w] = k.split('|'); return n ? `${n}${w?' '+w+'g':''}${b?' ('+b+')':''}` : '(削除済みルアー)'; }))}</div>
     <div class="card"><h2>カテゴリ別</h2>${bars(group(list, c=>lureAcat(lureById(c.lureId)), k=>k))}</div>
     <div class="card"><h2>サイズ別（記録した分）</h2>${bars([60,50,40,0].map(s => ({l: s===60 ? '60cm以上' : s ? `${s}cm以上（${s+10}cm未満）` : 'サイズ指定なし', v: list.filter(c => (c.size||0) === s).length})).filter(r => r.v))}</div>
     <div class="card"><h2>時間帯別（釣れた時刻）</h2>${hoursChart(list)}</div>
-    <div class="card"><h2>重さ別</h2>${bars(group(list, c=>(lureById(c.lureId)||{}).weight||'-', k=>k==='-'?'未入力':k+'g').sort((a,b)=>parseFloat(a.k)-parseFloat(b.k)||0))}</div>
+    <div class="card"><h2>重さ別</h2>${bars(group(list, c=>(lureById(c.lureId)||{}).weight||'-', k=>k==='-'?'未入力':k+'g').sort((a,b)=>(a.k==='-')-(b.k==='-') || parseFloat(a.k)-parseFloat(b.k)), '匹', true)}</div>
     <div class="card"><h2>カラー別</h2>${bars(group(list, c=>(lureById(c.lureId)||{}).color||'-', k=>k==='-'?'未入力':k))}</div>
     <div class="card"><h2>タイプ別</h2>${bars(group(list, c=>(lureById(c.lureId)||{}).type||'-', k=>k==='-'?'未入力':k))}</div>
     <div class="card"><h2>釣行ごとのペース</h2>${sessions.length ? sessions.map(s => {
@@ -350,7 +396,7 @@ function renderStats(){
     }).join('') : '<div class="meta">データなし</div>'}</div>`;
   document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { range = b.dataset.r; renderStats(); });
   document.querySelectorAll('[data-sess]').forEach(b => b.onclick = () => openSession(b.dataset.sess));
-  document.getElementById('rs').onchange = (e) => { if (e.target.value){ range = e.target.value; renderStats(); } };
+  document.getElementById('rs').onchange = (e) => { range = e.target.value || 'all'; renderStats(); };
 }
 function hoursChart(list){
   if (!list.length) return '<div class="meta">データなし</div>';
@@ -381,7 +427,11 @@ function appCat(catName, groupName, name){
 }
 // カラー名から色見本を推定（文章中で最初に出てくる色名を採用）
 const SWATCH_GUESS = [['蛍光ピンク','#ff6fb5'],['ピンク','#f08bb0'],['赤','#d9372b'],['レッド','#d9372b'],['オレンジ','#f28c28'],['蛍光グリーン','#7be04a'],['チャートグリーン','#a6d93a'],['チャート','#d8e04a'],['グリーン','#3aa655'],['オリーブ','#7a8240'],['からし','#c8a020'],['カラシ','#c8a020'],['イエロー','#f0d020'],['金','#d4a017'],['ゴールド','#d4a017'],['シルバー','#b8c2c8'],['ブルー','#3b82d6'],['ブラウン','#7a5230'],['茶','#7a5230'],['コッパー','#b5651d'],['カフェ','#a07850'],['ホワイト','#f4f4f4'],['白','#f4f4f4'],['ブラック','#222222'],['黒','#222222'],['ペレット','#6b5a3c']];
+// 名前から色が分からないカラーは、実物の表の色に合わせて個別に指定
+const SWATCH_NAMED = {'キックオンザフェスタ':'#f59a2c','パールゴールド':'#f3f0c4','ロイヤルグリーン':'#c4b01c','フロッグパール':'#7ee05a','二代目鱒王':'#f0663a','マッディメタグリグロー':'#8a9a35','ピンクレッドゴールド':'#e2455c'};
 function guessSwatch(text){
+  text = splitColor(text)[0];   // 裏の色は見ない
+  if (SWATCH_NAMED[text]) return SWATCH_NAMED[text];
   let best = null;
   for (const [k, v] of SWATCH_GUESS){
     const i = text.indexOf(k);
@@ -409,7 +459,8 @@ function syncCatalog(){
     const before = findLureByKey(lureKey(m.brand, m.name, m.weight, col));
     const l = ensureLure({brand:m.brand, name:m.name, weight:m.weight, color:col, acat:ac, fromList:true,
                           type: c.name === 'スプーン' ? 'スプーン' : g.name, grp: g.name});
-    if (!before || l.acat !== ac || !l.fromList){ l.acat = ac; l.fromList = true; changed = true; }
+    const sw = guessSwatch(col);
+    if (!before || l.acat !== ac || !l.fromList || l.swatch !== sw){ l.acat = ac; l.fromList = true; l.swatch = sw; changed = true; }
   }))));
   // リストから消えたルアーは、記録がなければ登録も外す（記録があるものは集計のため残す）
   if (CATALOG.length){
@@ -438,7 +489,7 @@ function renderLures(){
         <div><label>カラー</label><input type="text" id="mc"></div>
       </div>
       <p><button class="btn" id="madd" style="width:100%">追加</button></p>
-      <p class="meta" style="margin-bottom:0">ルアーリスト.txt のルアーは登録済みです。リストを更新する場合は「リスト更新.ps1」を実行してください。</p></div>
+      <p class="meta" style="margin-bottom:0">ルアーリスト.txt のルアーは登録済みです。GitHub上のルアーリスト.txt を更新すると、数分で自動的に反映されます。</p></div>
     ${own.length ? `<div class="card"><h2>追加したルアー（${own.length}）</h2>${own.map(l => `<div class="row"><div class="g">${swatch(l)}<b>${esc(l.name)}${l.weight?' '+esc(l.weight)+'g':''}</b>
       <div class="meta">${esc([l.brand, l.color, l.acat].filter(Boolean).join(' / '))} ・ 累計${cnt[l.id]||0}匹</div></div>
       <button class="btn del sm" data-rm="${l.id}">削除</button></div>`).join('')}</div>` : ''}
